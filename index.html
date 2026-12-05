@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071321">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JARVIS">
+  <meta name="description" content="Your personal JARVIS dashboard.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>J.A.R.V.I.S. — Personal Interface</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#050b14; --panel:#0a1828; --panel2:#0d2033; --line:rgba(87,190,255,.22);
+      --blue:#54c8ff; --cyan:#9beaff; --muted:#8ba8bb; --white:#eaf8ff;
+      --green:#75e6bd; --amber:#ffc978; --shadow:0 0 28px rgba(30,163,255,.10);
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));
+      background:radial-gradient(ellipse at 50% -15%, #12334d 0%, #081421 38%, var(--bg) 75%);
+      color:var(--white); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    .wrap { width:min(760px,100%); margin:0 auto }
+    header { display:flex; justify-content:space-between; align-items:center; padding:20px 2px 14px }
+    .brand { letter-spacing:.22em; font-size:12px; color:var(--cyan); font-weight:700 }
+    .status { color:var(--green); font-size:11px; letter-spacing:.12em }
+    .hero { text-align:center; padding:22px 8px 24px }
+    .orb {
+      width:116px; height:116px; margin:0 auto 18px; border-radius:50%; position:relative;
+      border:1px solid rgba(115,220,255,.8);
+      background:radial-gradient(circle at 50% 48%, #c6f7ff 0 3%, #42bfff 5%, #12618f 20%, #0a2945 49%, rgba(5,12,22,.2) 70%);
+      box-shadow:0 0 16px #38bfff, 0 0 42px rgba(35,165,255,.5), inset 0 0 22px rgba(160,240,255,.55);
+      animation:pulse 4s ease-in-out infinite;
+    }
+    .orb:before,.orb:after { content:""; position:absolute; inset:-12px; border:1px solid rgba(84,200,255,.38); border-radius:50%; transform:rotateX(68deg) }
+    .orb:after { inset:-20px; transform:rotateY(68deg) rotateX(8deg); border-color:rgba(84,200,255,.22) }
+    @keyframes pulse { 0%,100%{filter:brightness(.9)} 50%{filter:brightness(1.25)} }
+    h1 { margin:0; font-size:clamp(25px,7vw,34px); letter-spacing:.19em; font-weight:500 }
+    .sub { margin:8px 0 16px; color:var(--muted); font-size:12px; letter-spacing:.16em }
+    .clock { font-size:clamp(32px,9vw,44px); font-variant-numeric:tabular-nums; font-weight:300; letter-spacing:.05em }
+    .date { color:var(--muted); font-size:13px; margin-top:4px }
+    .section-title { display:flex; align-items:center; gap:10px; margin:22px 2px 11px; color:var(--cyan); font-size:11px; letter-spacing:.17em; text-transform:uppercase }
+    .section-title:after { content:""; height:1px; flex:1; background:linear-gradient(90deg,var(--line),transparent) }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+    .tile,.panel {
+      border:1px solid var(--line); background:linear-gradient(145deg,rgba(13,32,51,.94),rgba(6,17,29,.96));
+      border-radius:16px; box-shadow:var(--shadow);
+    }
+    .tile { min-height:88px; padding:15px; color:var(--white); text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; gap:12px }
+    .tile:active,button:active { transform:scale(.985); filter:brightness(1.2) }
+    .tile .symbol { color:var(--blue); font-size:20px }
+    .tile strong { font-size:14px; font-weight:600 }
+    .tile small { color:var(--muted); font-size:11px; margin-top:3px; display:block }
+    .panel { padding:15px; margin-top:10px }
+    .panel h2 { margin:0 0 12px; font-size:15px; font-weight:600 }
+    .row { display:flex; gap:8px; align-items:center }
+    input,textarea {
+      width:100%; border:1px solid rgba(87,190,255,.24); border-radius:10px; background:#06111e; color:var(--white);
+      padding:12px; font:inherit; font-size:14px; outline:none;
+    }
+    textarea { resize:vertical; min-height:92px; line-height:1.45 }
+    input:focus,textarea:focus { border-color:var(--blue); box-shadow:0 0 0 2px rgba(84,200,255,.1) }
+    button {
+      border:1px solid rgba(84,200,255,.4); border-radius:10px; background:rgba(23,111,159,.22);
+      color:var(--cyan); padding:11px 13px; font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+    }
+    button.primary { background:linear-gradient(135deg,#14618c,#0d3b5c); color:#fff }
+    .task-list { list-style:none; padding:0; margin:12px 0 0 }
+    .task-list li { display:flex; align-items:center; gap:10px; padding:10px 2px; border-top:1px solid rgba(87,190,255,.12); font-size:14px }
+    .task-list input { width:18px; height:18px; accent-color:#54c8ff; flex:0 0 auto }
+    .task-list .done { color:#7592a4; text-decoration:line-through }
+    .delete { margin-left:auto; border:0; background:transparent; color:#7894a6; padding:4px 7px }
+    .hint { color:var(--muted); font-size:11px; line-height:1.5; margin:10px 2px 0 }
+    .memory-actions { display:flex; justify-content:space-between; gap:8px; margin-top:9px; flex-wrap:wrap }
+    .footer { text-align:center; color:#668397; font-size:10px; letter-spacing:.1em; padding:25px 0 8px }
+    .toast { position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:#12344b; border:1px solid var(--blue); border-radius:20px; padding:10px 15px; font-size:12px; opacity:0; pointer-events:none; transition:opacity .2s }
+    .toast.show { opacity:1 }
+    @media(min-width:560px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr))} .tile{min-height:105px} }
+    @media(prefers-reduced-motion:reduce){.orb{animation:none} *{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">STARK // PERSONAL SYSTEM</div>
+    <div class="status">● SYSTEM READY</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="orb" aria-hidden="true"></div>
+      <h1>J.A.R.V.I.S.</h1>
+      <div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date">Loading local time…</div>
+    </section>
+
+    <div class="section-title">Command centre</div>
+    <section class="grid" aria-label="Quick links">
+      <a class="tile" href="https://chatgpt.com/" target="_blank" rel="noopener"><span class="symbol">◈</span><span><strong>ChatGPT</strong><small>Primary AI assistant</small></span></a>
+      <a class="tile" href="https://claude.ai/" target="_blank" rel="noopener"><span class="symbol">✧</span><span><strong>Claude</strong><small>Alternative AI assistant</small></span></a>
+      <a class="tile" href="calshow://" ><span class="symbol">▦</span><span><strong>iCloud Calendar</strong><small>Open Apple Calendar</small></span></a>
+      <a class="tile" href="shortcuts://"><span class="symbol">⌘</span><span><strong>Shortcuts</strong><small>Automations and routines</small></span></a>
+      <a class="tile" href="mailto:"><span class="symbol">✉</span><span><strong>Apple Mail</strong><small>Open your inbox</small></span></a>
+      <a class="tile" href="https://www.icloud.com/iclouddrive/" target="_blank" rel="noopener"><span class="symbol">▤</span><span><strong>iCloud Drive</strong><small>Files and documents</small></span></a>
+      <a class="tile" href="https://www.icloud.com/reminders/" target="_blank" rel="noopener"><span class="symbol">☷</span><span><strong>Reminders</strong><small>Open iCloud Reminders</small></span></a>
+      <a class="tile" href="https://www.icloud.com/" target="_blank" rel="noopener"><span class="symbol">☁</span><span><strong>iCloud</strong><small>Apple account services</small></span></a>
+    </section>
+
+    <div class="section-title">Task management</div>
+    <section class="panel">
+      <h2>Active tasks</h2>
+      <div class="row">
+        <input id="taskInput" type="text" maxlength="120" placeholder="Add a task…" aria-label="New task">
+        <button class="primary" id="addTask">Add</button>
+      </div>
+      <ul class="task-list" id="taskList"></ul>
+      <p class="hint">Tasks are stored in this browser on this iPhone. They are not automatically synced to iCloud Reminders.</p>
+    </section>
+
+    <div class="section-title">Personal memory</div>
+    <section class="panel">
+      <h2>JARVIS notes</h2>
+      <textarea id="memory" maxlength="5000" placeholder="Save useful notes, preferences, plans or information for your next session…"></textarea>
+      <div class="memory-actions">
+        <button class="primary" id="saveMemory">Save notes</button>
+        <button id="copyPrompt">Copy JARVIS prompt</button>
+      </div>
+      <p class="hint">Notes stay in this browser's local storage. Avoid passwords, financial details or sensitive information. Clearing Safari website data may erase them.</p>
+    </section>
+
+    <div class="section-title">Daily briefing</div>
+    <section class="panel">
+      <h2>Prepare your briefing</h2>
+      <p class="hint" style="margin:0 0 12px">Open ChatGPT and ask it to help plan your day. Check your Calendar and Reminders first, then paste or dictate the details you want it to consider.</p>
+      <button class="primary" id="briefing">Start daily briefing in ChatGPT</button>
+    </section>
+  </main>
+  <div class="footer">JARVIS V1.0 // LOCAL PERSONAL DASHBOARD // NO API KEYS</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  const $ = id => document.getElementById(id);
+  const showToast = message => {
+    $('toast').textContent = message; $('toast').classList.add('show');
+    setTimeout(() => $('toast').classList.remove('show'), 2200);
+  };
+  function updateClock() {
+    const now = new Date();
+    $('clock').textContent = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    $('date').textContent = now.toLocaleDateString([], {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  let tasks = [];
+  try { tasks = JSON.parse(localStorage.getItem('jarvis_tasks_v1') || '[]'); } catch(e) {}
+  function saveTasks(){ localStorage.setItem('jarvis_tasks_v1', JSON.stringify(tasks)); renderTasks(); }
+  function renderTasks(){
+    const list = $('taskList'); list.replaceChildren();
+    if (!tasks.length) {
+      const empty = document.createElement('li'); empty.textContent = 'No tasks yet. Add your first task above.'; empty.style.color = '#8ba8bb'; list.append(empty); return;
+    }
+    tasks.forEach((task, index) => {
+      const li = document.createElement('li');
+      const check = document.createElement('input'); check.type = 'checkbox'; check.checked = task.done;
+      check.setAttribute('aria-label', 'Mark task complete'); check.addEventListener('change', () => { tasks[index].done = check.checked; saveTasks(); });
+      const label = document.createElement('span'); label.textContent = task.text; if(task.done) label.className = 'done';
+      const del = document.createElement('button'); del.className = 'delete'; del.textContent = '×'; del.setAttribute('aria-label','Delete task');
+      del.addEventListener('click', () => { tasks.splice(index,1); saveTasks(); });
+      li.append(check,label,del); list.append(li);
+    });
+  }
+  $('addTask').addEventListener('click', () => {
+    const value = $('taskInput').value.trim(); if(!value) return;
+    tasks.push({text:value,done:false}); $('taskInput').value=''; saveTasks();
+  });
+  $('taskInput').addEventListener('keydown', e => { if(e.key === 'Enter') $('addTask').click(); });
+  renderTasks();
+
+  $('memory').value = localStorage.getItem('jarvis_memory_v1') || '';
+  $('saveMemory').addEventListener('click', () => {
+    localStorage.setItem('jarvis_memory_v1', $('memory').value); showToast('Notes saved on this iPhone.');
+  });
+
+  const jarvisPrompt = `You are JARVIS, my personal AI assistant inspired by Iron Man. Be calm, capable, concise, organised and lightly witty. Help me plan my day, manage tasks, research questions, organise projects and understand documents. Be honest about what you can and cannot access or do. Never claim to have sent an email, changed a calendar, saved a file or completed an action unless it has actually happened. Ask for confirmation before consequential actions. When I ask for a daily briefing, organise it into: today's schedule, priorities, reminders, useful information and a short recommendation for what to tackle first.`;
+  $('copyPrompt').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(jarvisPrompt); showToast('JARVIS prompt copied. Paste it into ChatGPT or Claude.'); }
+    catch(e) { $('memory').value = jarvisPrompt; showToast('Prompt placed in notes — copy it from there.'); }
+  });
+  $('briefing').addEventListener('click', () => {
+    window.open('https://chatgpt.com/', '_blank', 'noopener');
+    showToast('ChatGPT opened. Ask: “Give me my daily briefing.”');
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+</script>
+</body>
+</html>

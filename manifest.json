@@ -1,0 +1,17 @@
+{
+  "name": "JARVIS Personal Dashboard",
+  "short_name": "JARVIS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050b14",
+  "theme_color": "#071321",
+  "description": "A free personal assistant dashboard for iPhone.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
